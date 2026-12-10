@@ -1,7 +1,5 @@
-#pragma once
 
-#include <cstdio>
-#include <cstring>
+#pragma once
 
 #include "adjustable_paths.h"
 #include "adjustable_config_validator.h"
@@ -10,18 +8,14 @@ namespace DZZAdjustableFileSelector
 {
     inline const char* Select(bool gamepad)
     {
-        const char* custom =
-            DZZAdjustablePaths::GAMEPAD_ADJUSTABLE;
-
-        const char* original =
-            DZZAdjustablePaths::DEFAULT_ADJUSTABLE;
-
         if (gamepad &&
-            DZZAdjustableConfigValidator::IsValid(custom))
+            DZZAdjustableConfigValidator::IsValid(
+                DZZAdjustablePaths::GAMEPAD_ADJUSTABLE
+            ))
         {
-            return custom;
+            return DZZAdjustablePaths::GAMEPAD_ADJUSTABLE;
         }
 
-        return original;
+        return DZZAdjustablePaths::DEFAULT_ADJUSTABLE;
     }
 }
