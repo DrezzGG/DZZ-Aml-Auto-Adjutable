@@ -1,4 +1,3 @@
-
 #pragma once
 
 enum AdjustableMode
@@ -28,13 +27,30 @@ public:
         return m_Mode;
     }
 
+    const char* GetDefaultPath() const
+    {
+        return "files/adjustable.cfg";
+    }
+
     const char* GetCustomPath() const
     {
-        return "dzz_adjust/adjustable.cfg";
+        return "files/dzz_adjust/adjustable.cfg";
+    }
+
+    const char* GetActivePath() const
+    {
+        return m_Mode == ADJUSTABLE_GAMEPAD
+            ? GetCustomPath()
+            : GetDefaultPath();
     }
 
     bool UsesCustomLayout() const
     {
+        return m_Mode == ADJUSTABLE_GAMEPAD;
+    }
+};
+
+static AdjustableManager g_AdjustableManager;   {
         return m_Mode == ADJUSTABLE_GAMEPAD;
     }
 };
