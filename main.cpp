@@ -3,12 +3,13 @@
 #include <mod/config.h>
 
 #include <aml-psdk/game_sa/Events.h>
+#include <aml-psdk/game_sa/engine/HID.h>
 
 enum InputSource
 {
     INPUT_UNKNOWN = 0,
-    INPUT_TOUCH = 1,
-    INPUT_GAMEPAD = 2
+    INPUT_TOUCH,
+    INPUT_GAMEPAD
 };
 
 static InputSource g_LastInput = INPUT_UNKNOWN;
@@ -23,6 +24,25 @@ static void OnTouchScreenEvent(
     g_LastInput = INPUT_TOUCH;
 }
 
+static void OnGameProcess()
+{
+    int index = CHID::currentInstanceIndex;
+    auto& instances = CHID::m_pInstance;
+
+    if (index < 0 || static_cast<unsigned int>(index) >= instances.Count())
+        return;
+
+    CHID* hid = instances[index];
+
+    if (!hid)
+        return;
+
+    if (hid->GetInputType() == HID_INPUT_TYPE_JOYPAD)
+    {
+        g_LastInput = INPUT_GAMEPAD;
+    }
+}
+
 MYMODCFG(
     com.drezz.dzz_autoadjust,
     DZZ Auto Adjustable,
@@ -35,6 +55,7 @@ ON_MOD_LOAD()
     logger->SetTag("DZZ Auto Adjustable");
 
     Events::touchScreenEvent += OnTouchScreenEvent;
+    Events::gameProcessEvent += OnGameProcess;
 
-    logger->Info("Touch input listener registered.");
+    logger->Info("Touch and gamepad listeners registered.");
 }
