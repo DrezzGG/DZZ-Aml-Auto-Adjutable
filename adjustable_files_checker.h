@@ -2,7 +2,7 @@
 
 #include <cstdio>
 
-namespace DZZAdjustableFileChecker
+namespace DZZAdjustableFilesChecker
 {
     inline bool Exists(const char* path)
     {
