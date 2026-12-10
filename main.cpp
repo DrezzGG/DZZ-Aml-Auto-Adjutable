@@ -1,4 +1,51 @@
+#include <mod/amlmod.h>
+#include <mod/logger.h>
+#include <aml-psdk/game_sa/Events.h>
+#include <aml-psdk/game_sa/engine/HID.h>
 
+#include "adjustable_manager.h"
+#include "input_detector.h"
+
+MYMODCFG(
+    com.drezz.dzz_autoadjust,
+    DZZ Auto Adjustable,
+    0.1,
+    Drezz
+)
+
+static void OnTouch(int action, int track, int x, int y)
+{
+    if (action == 0)
+        g_DZZInputDetector.SetInput(DZZ_INPUT_TOUCH);
+}
+
+static void OnGameProcess()
+{
+    int index = CHID::currentInstanceIndex;
+    auto& instances = CHID::m_pInstance;
+
+    if (index < 0 ||
+        static_cast<unsigned int>(index) >= instances.Count())
+        return;
+
+    CHID* hid = instances[index];
+    if (!hid)
+        return;
+
+    hid->CheckForInputChange();
+
+    HIDInputType type = hid->GetInputType();
+
+    if (type == HID_INPUT_TYPE_JOYPAD)
+        g_DZZInputDetector.SetInput(DZZ_INPUT_GAMEPAD);
+}
+
+ON_MOD_LOAD()
+{
+    logger->SetTag("DZZ Auto Adjustable");
+    Events::touchScreenEvent += OnTouch;
+    Events::gameProcessEvent += OnGameProcess;
+}
 #include <mod/amlmod.h>
 #include <mod/logger.h>
 #include <mod/config.h>
@@ -15,44 +62,7 @@ enum InputSource
     INPUT_GAMEPAD
 };
 
-static InputSource g_LastInput = INPUT_UNKNOWN;
-
-static void SetLastInput(InputSource source)
-{
-    if (g_LastInput == source)
-        return;
-
-    g_LastInput = source;
-
-    AdjustableMode mode =
-        source == INPUT_GAMEPAD
-            ? ADJUSTABLE_GAMEPAD
-            : ADJUSTABLE_TOUCH;
-
-    if (g_AdjustableManager.SetMode(mode))
-    {
-        logger->Info(
-            source == INPUT_GAMEPAD
-                ? "Adjustable mode: GAMEPAD"
-                : "Adjustable mode: TOUCH"
-        );
-    }
-}
-
-static void OnTouchScreenEvent(
-    int actionType,
-    int trackNum,
-    int x,
-    int y
-)
-{
-    SetLastInput(INPUT_TOUCH);
-}
-
-static void OnGameProcess()
-{
-    int index = CHID::currentInstanceIndex;
-    auto& instances = CHID::m_pInstance;
+auto& instances = CHID::m_pInstance;
 
     if (index < 0 ||
         static_cast<unsigned int>(index) >= instances.Count())
