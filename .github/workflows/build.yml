@@ -1,3 +1,4 @@
+
 name: Build DZZ Auto Adjustable
 
 on:
@@ -22,19 +23,32 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install NDK
-        run: sdkmanager "ndk;27.2.12479018"
+      - name: Install Android NDK
+        run: sdkmanager --install "ndk;27.2.12479018"
 
-      - name: Build libraries
+      - name: Build 32-bit and 64-bit libraries
         run: |
           "$ANDROID_HOME/ndk/27.2.12479018/ndk-build" \
+            -C "$GITHUB_WORKSPACE" \
             NDK_PROJECT_PATH=. \
             APP_BUILD_SCRIPT=jni/android.mk \
-            NDK_APPLICATION_MK=jni/application.mk
+            NDK_APPLICATION_MK=jni/application.mk \
+            NDK_DEBUG=0
 
-      - name: Upload build
+      - name: Verify output
+        run: |
+          test -f libs/armeabi-v7a/libdzz_autoadjust.so
+          test -f libs/arm64-v8a/libdzz_autoadjust.so
+
+      - name: Upload compiled libraries
         uses: actions/upload-artifact@v4
         with:
+          name: DZZ-Auto-Adjustable
+          path: |
+            libs/armeabi-v7a/libdzz_autoadjust.so
+            libs/arm64-v8a/libdzz_autoadjust.so
+          if-no-files-found: error
+       with:
           name: DZZ-Auto-Adjustable
           path: libs/**/*.so
           if-no-files-found: error
