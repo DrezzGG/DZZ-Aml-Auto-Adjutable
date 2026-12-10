@@ -1,6 +1,12 @@
 #pragma once
 
 enum AdjustableMode
+
+#pragma once
+
+#include "adjustable_paths.h"
+
+enum AdjustableMode
 {
     ADJUSTABLE_UNKNOWN = 0,
     ADJUSTABLE_TOUCH,
@@ -29,12 +35,19 @@ public:
 
     const char* GetActivePath() const
     {
-        switch (m_Mode)
-        {
-            case ADJUSTABLE_GAMEPAD:
-                return "files/dzz_adjust/adjustable.cfg";
+        return m_Mode == ADJUSTABLE_GAMEPAD
+            ? DZZAdjustablePaths::GAMEPAD_ADJUSTABLE
+            : DZZAdjustablePaths::DEFAULT_ADJUSTABLE;
+    }
 
-            case ADJUSTABLE_TOUCH:
+    bool UsesCustomLayout() const
+    {
+        return m_Mode == ADJUSTABLE_GAMEPAD;
+    }
+};
+
+static AdjustableManager g_AdjustableManager;
+
             case ADJUSTABLE_UNKNOWN:
             default:
                 return "files/adjustable.cfg";
