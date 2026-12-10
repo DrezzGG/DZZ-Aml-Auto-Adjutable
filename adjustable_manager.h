@@ -2,11 +2,6 @@
 
 enum AdjustableMode
 {
-
-#pragma once
-
-enum AdjustableMode
-{
     ADJUSTABLE_UNKNOWN = 0,
     ADJUSTABLE_TOUCH,
     ADJUSTABLE_GAMEPAD
@@ -32,9 +27,27 @@ public:
         return m_Mode;
     }
 
-    const char* GetDefaultPath() const
+    const char* GetActivePath() const
     {
-        return "files/adjustable.cfg";
+        switch (m_Mode)
+        {
+            case ADJUSTABLE_GAMEPAD:
+                return "files/dzz_adjust/adjustable.cfg";
+
+            case ADJUSTABLE_TOUCH:
+            case ADJUSTABLE_UNKNOWN:
+            default:
+                return "files/adjustable.cfg";
+        }
+    }
+
+    bool UsesCustomLayout() const
+    {
+        return m_Mode == ADJUSTABLE_GAMEPAD;
+    }
+};
+
+static AdjustableManager g_AdjustableManager;       return "files/adjustable.cfg";
     }
 
     const char* GetCustomPath() const
