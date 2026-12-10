@@ -1,3 +1,4 @@
+
 #include <mod/amlmod.h>
 #include <mod/logger.h>
 #include <mod/config.h>
@@ -14,6 +15,19 @@ enum InputSource
 
 static InputSource g_LastInput = INPUT_UNKNOWN;
 
+static void SetLastInput(InputSource source)
+{
+    if (g_LastInput == source)
+        return;
+
+    g_LastInput = source;
+
+    if (source == INPUT_TOUCH)
+        logger->Info("Last input: TOUCH");
+    else if (source == INPUT_GAMEPAD)
+        logger->Info("Last input: GAMEPAD");
+}
+
 static void OnTouchScreenEvent(
     int actionType,
     int trackNum,
@@ -21,7 +35,7 @@ static void OnTouchScreenEvent(
     int y
 )
 {
-    g_LastInput = INPUT_TOUCH;
+    SetLastInput(INPUT_TOUCH);
 }
 
 static void OnGameProcess()
@@ -29,12 +43,36 @@ static void OnGameProcess()
     int index = CHID::currentInstanceIndex;
     auto& instances = CHID::m_pInstance;
 
-    if (index < 0 || static_cast<unsigned int>(index) >= instances.Count())
+    if (index < 0 ||
+        static_cast<unsigned int>(index) >= instances.Count())
         return;
 
     CHID* hid = instances[index];
 
     if (!hid)
+        return;
+
+    if (hid->GetInputType() == HID_INPUT_TYPE_JOYPAD)
+        SetLastInput(INPUT_GAMEPAD);
+}
+
+MYMODCFG(
+    com.drezz.dzz_autoadjust,
+    DZZ Auto Adjustable,
+    0.1,
+    Drezz
+)
+
+ON_MOD_LOAD()
+{
+    logger->SetTag("DZZ Auto Adjustable");
+
+    Events::touchScreenEvent += OnTouchScreenEvent;
+    Events::gameProcessEvent += OnGameProcess;
+
+    logger->Info("Input detection initialized.");
+}
+   if (!hid)
         return;
 
     if (hid->GetInputType() == HID_INPUT_TYPE_JOYPAD)
