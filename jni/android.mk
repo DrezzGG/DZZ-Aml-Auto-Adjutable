@@ -8,6 +8,8 @@ ifeq ($(TARGET_ARCH_ABI), armeabi-v7a)
     LOCAL_MODULE := dzz_autoadjust32
 else ifeq ($(TARGET_ARCH_ABI), arm64-v8a)
     LOCAL_MODULE := dzz_autoadjust64
+else
+    $(error Unsupported ABI: $(TARGET_ARCH_ABI))
 endif
 
 LOCAL_SRC_FILES := ../main.cpp \
