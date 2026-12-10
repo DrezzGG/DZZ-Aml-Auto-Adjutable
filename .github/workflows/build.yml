@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -22,19 +22,19 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android NDK
+      - name: Install NDK
         run: sdkmanager "ndk;27.2.12479018"
 
-      - name: Build 32-bit and 64-bit
+      - name: Build libraries
         run: |
-          $ANDROID_HOME/ndk/27.2.12479018/ndk-build \
+          "$ANDROID_HOME/ndk/27.2.12479018/ndk-build" \
             NDK_PROJECT_PATH=. \
-            APP_BUILD_SCRIPT=jni/Android.mk \
-            NDK_APPLICATION_MK=jni/Application.mk
+            APP_BUILD_SCRIPT=jni/android.mk \
+            NDK_APPLICATION_MK=jni/application.mk
 
-      - name: Upload libraries
+      - name: Upload build
         uses: actions/upload-artifact@v4
         with:
           name: DZZ-Auto-Adjustable
-          path: libs/
+          path: libs/**/*.so
           if-no-files-found: error
