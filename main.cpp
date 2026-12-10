@@ -1,5 +1,6 @@
 #include <mod/amlmod.h>
 #include <mod/logger.h>
+#include <mod/config.h>
 
 MYMODCFG(
     com.drezz.dzz_autoadjust,
@@ -11,5 +12,6 @@ MYMODCFG(
 ON_MOD_LOAD()
 {
     logger->SetTag("DZZ Auto Adjustable");
+
     logger->Info("DZZ Auto Adjustable loaded.");
 }
