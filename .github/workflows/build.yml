@@ -1,0 +1,40 @@
+name: Build DZZ Auto Adjustable
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Build 32-bit and 64-bit
+        run: |
+          $ANDROID_HOME/ndk/27.2.12479018/ndk-build \
+            NDK_PROJECT_PATH=. \
+            APP_BUILD_SCRIPT=jni/Android.mk \
+            NDK_APPLICATION_MK=jni/Application.mk
+
+      - name: Upload libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: DZZ-Auto-Adjustable
+          path: libs/
+          if-no-files-found: error
