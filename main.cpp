@@ -6,6 +6,8 @@
 #include <aml-psdk/game_sa/Events.h>
 #include <aml-psdk/game_sa/engine/HID.h>
 
+#include "adjustable_manager.h"
+
 enum InputSource
 {
     INPUT_UNKNOWN = 0,
@@ -22,10 +24,19 @@ static void SetLastInput(InputSource source)
 
     g_LastInput = source;
 
-    if (source == INPUT_TOUCH)
-        logger->Info("Last input: TOUCH");
-    else if (source == INPUT_GAMEPAD)
-        logger->Info("Last input: GAMEPAD");
+    AdjustableMode mode =
+        source == INPUT_GAMEPAD
+            ? ADJUSTABLE_GAMEPAD
+            : ADJUSTABLE_TOUCH;
+
+    if (g_AdjustableManager.SetMode(mode))
+    {
+        logger->Info(
+            source == INPUT_GAMEPAD
+                ? "Adjustable mode: GAMEPAD"
+                : "Adjustable mode: TOUCH"
+        );
+    }
 }
 
 static void OnTouchScreenEvent(
@@ -71,29 +82,4 @@ ON_MOD_LOAD()
     Events::gameProcessEvent += OnGameProcess;
 
     logger->Info("Input detection initialized.");
-}
-   if (!hid)
-        return;
-
-    if (hid->GetInputType() == HID_INPUT_TYPE_JOYPAD)
-    {
-        g_LastInput = INPUT_GAMEPAD;
-    }
-}
-
-MYMODCFG(
-    com.drezz.dzz_autoadjust,
-    DZZ Auto Adjustable,
-    0.1,
-    Drezz
-)
-
-ON_MOD_LOAD()
-{
-    logger->SetTag("DZZ Auto Adjustable");
-
-    Events::touchScreenEvent += OnTouchScreenEvent;
-    Events::gameProcessEvent += OnGameProcess;
-
-    logger->Info("Touch and gamepad listeners registered.");
 }
