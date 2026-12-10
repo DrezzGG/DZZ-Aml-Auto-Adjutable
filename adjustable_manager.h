@@ -2,6 +2,11 @@
 
 enum AdjustableMode
 {
+
+#pragma once
+
+enum AdjustableMode
+{
     ADJUSTABLE_UNKNOWN = 0,
     ADJUSTABLE_TOUCH,
     ADJUSTABLE_GAMEPAD
@@ -50,10 +55,4 @@ public:
     }
 };
 
-static AdjustableManager g_AdjustableManager;   {
-        return m_Mode == ADJUSTABLE_GAMEPAD;
-    }
-};
-
-static AdjustableManager g_Adjustabl
-eManager;
+static AdjustableManager g_AdjustableManager;
